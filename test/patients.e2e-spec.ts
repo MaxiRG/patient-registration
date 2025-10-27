@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import * as request from 'supertest';
+import * as path from 'path';
 import { ConfigModule } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { getQueueToken } from '@nestjs/bull';
@@ -94,21 +95,23 @@ describe('Patients (e2e)', () => {
       mockRepository.create.mockReturnValue(mockPatient);
       mockRepository.save.mockResolvedValue(mockPatient);
 
-      return request(app.getHttpServer())
+      const testFilePath = path.join(__dirname, 'fixtures', 'test-document.jpg');
+
+      const response = await request(app.getHttpServer())
         .post('/patients')
         .field('name', 'John Doe')
         .field('email', 'john@example.com')
         .field('phoneNumber', '+1234567890')
-        .attach('documentPhoto', Buffer.from('test'), {
-          filename: 'document.jpg',
-          contentType: 'image/jpeg',
-        })
-        .expect(201)
-        .expect((res) => {
-          expect(res.body).toHaveProperty('id');
-          expect(res.body.name).toBe('John Doe');
-          expect(res.body.email).toBe('john@example.com');
-        });
+        .attach('documentPhoto', testFilePath);
+
+      if (response.status !== 201) {
+        console.log('Error:', response.body);
+      }
+
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('id');
+      expect(response.body.name).toBe('John Doe');
+      expect(response.body.email).toBe('john@example.com');
     });
 
     it('should return 400 when name is missing', async () => {

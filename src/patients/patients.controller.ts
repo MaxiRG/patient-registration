@@ -6,11 +6,11 @@ import {
   Param,
   UseInterceptors,
   UploadedFile,
+  HttpCode,
+  HttpStatus,
   ParseFilePipe,
   MaxFileSizeValidator,
   FileTypeValidator,
-  HttpCode,
-  HttpStatus,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PatientsService } from './patients.service';
@@ -31,7 +31,9 @@ export class PatientsController {
       new ParseFilePipe({
         validators: [
           new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), // 5MB
-          new FileTypeValidator({ fileType: /(jpg|jpeg|png|pdf)$/ }),
+          new FileTypeValidator({
+            fileType: /^image/,
+          }),
         ],
       }),
     )
