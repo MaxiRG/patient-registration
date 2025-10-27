@@ -1,11 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import * as request from 'supertest';
+import { ConfigModule } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { getQueueToken } from '@nestjs/bull';
 import { PatientsModule } from '../src/patients/patients.module';
 import { Patient } from '../src/patients/entities/patient.entity';
 import { StorageService } from '../src/storage/storage.service';
+import { MailService } from '../src/mail/mail.service';
+import { MailProcessor } from '../src/mail/mail.processor';
 
 describe('Patients (e2e)', () => {
   let app: INestApplication;
@@ -22,18 +25,36 @@ describe('Patients (e2e)', () => {
     deleteFile: jest.fn(),
   };
 
+  const mockMailService = {
+    sendPatientConfirmation: jest.fn().mockResolvedValue(undefined),
+  };
+
+  const mockMailProcessor = {
+    handlePatientConfirmation: jest.fn().mockResolvedValue(undefined),
+  };
+
   const mockQueue = {
     add: jest.fn().mockResolvedValue({}),
   };
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [PatientsModule],
+      imports: [
+        ConfigModule.forRoot({
+          isGlobal: true,
+          envFilePath: '.env',
+        }),
+        PatientsModule,
+      ],
     })
       .overrideProvider(getRepositoryToken(Patient))
       .useValue(mockRepository)
       .overrideProvider(StorageService)
       .useValue(mockStorageService)
+      .overrideProvider(MailService)
+      .useValue(mockMailService)
+      .overrideProvider(MailProcessor)
+      .useValue(mockMailProcessor)
       .overrideProvider(getQueueToken('email'))
       .useValue(mockQueue)
       .compile();
@@ -78,7 +99,10 @@ describe('Patients (e2e)', () => {
         .field('name', 'John Doe')
         .field('email', 'john@example.com')
         .field('phoneNumber', '+1234567890')
-        .attach('documentPhoto', Buffer.from('test'), 'document.jpg')
+        .attach('documentPhoto', Buffer.from('test'), {
+          filename: 'document.jpg',
+          contentType: 'image/jpeg',
+        })
         .expect(201)
         .expect((res) => {
           expect(res.body).toHaveProperty('id');
