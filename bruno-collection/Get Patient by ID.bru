@@ -1,0 +1,42 @@
+meta {
+  name: Get Patient by ID
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/patients/{{patientId}}
+  body: none
+  auth: none
+}
+
+docs {
+  # Get Patient by ID
+
+  This endpoint retrieves a specific patient by their ID.
+
+  ## URL Parameters
+  - **id**: Patient UUID
+
+  ## Response
+  Returns a single patient object.
+
+  ## Notes
+  - The patientId variable is automatically set after registering a patient
+  - You can also manually set it in the environment variables
+}
+
+tests {
+  test("should return 200 status", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("should return patient object", function() {
+    expect(res.body).to.be.an("object");
+    expect(res.body).to.have.property("id");
+    expect(res.body).to.have.property("name");
+    expect(res.body).to.have.property("email");
+    expect(res.body).to.have.property("phoneNumber");
+    expect(res.body).to.have.property("documentPhotoUrl");
+  });
+}

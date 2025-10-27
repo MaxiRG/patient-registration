@@ -1,0 +1,37 @@
+meta {
+  name: Missing Name
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/patients
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  email: validation.test@example.com
+  phoneNumber: +1234567890
+  ~documentPhoto: @file()
+}
+
+docs {
+  # Validation Test: Missing Name
+
+  This request tests the validation by omitting the required 'name' field.
+
+  ## Expected Response
+  - Status: 400 Bad Request
+  - Error message indicating name is required
+}
+
+tests {
+  test("should return 400 status", function() {
+    expect(res.status).to.equal(400);
+  });
+
+  test("should return validation error", function() {
+    expect(res.body).to.have.property("message");
+  });
+}

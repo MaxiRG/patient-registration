@@ -1,0 +1,63 @@
+meta {
+  name: Register Patient
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/patients
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  name: John Doe
+  email: john.doe@example.com
+  phoneNumber: +1234567890
+  ~documentPhoto: @file()
+}
+
+docs {
+  # Register a New Patient
+
+  This endpoint registers a new patient in the system.
+
+  ## Request Body (multipart/form-data)
+  - **name**: Patient's full name (2-255 characters)
+  - **email**: Valid email address (unique)
+  - **phoneNumber**: International format (e.g., +1234567890)
+  - **documentPhoto**: Image file (jpg, jpeg, png, or pdf, max 5MB)
+
+  ## Response
+  Returns the created patient object with ID and document URL.
+
+  ## Notes
+  - Email must be unique
+  - Confirmation email is sent asynchronously
+  - Document is uploaded to MinIO/S3
+}
+
+script:post-response {
+  // Save patient ID for other requests
+  if (res.status === 201) {
+    bru.setVar("patientId", res.body.id);
+  }
+}
+
+tests {
+  test("should return 201 status", function() {
+    expect(res.status).to.equal(201);
+  });
+
+  test("should return patient with id", function() {
+    expect(res.body).to.have.property("id");
+  });
+
+  test("should return patient with email", function() {
+    expect(res.body.email).to.be.a("string");
+  });
+
+  test("should return document URL", function() {
+    expect(res.body).to.have.property("documentPhotoUrl");
+  });
+}

@@ -1,0 +1,43 @@
+meta {
+  name: Invalid Phone Number
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/patients
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  name: Test User
+  email: test.validation@example.com
+  phoneNumber: invalid-phone
+  ~documentPhoto: @file()
+}
+
+docs {
+  # Validation Test: Invalid Phone Number
+
+  This request tests phone number validation by providing an invalid format.
+
+  ## Expected Response
+  - Status: 400 Bad Request
+  - Error message indicating phone number must be in international format
+
+  ## Valid Phone Format
+  - Must start with optional '+'
+  - Must contain 7-15 digits
+  - Examples: +1234567890, +34912345678
+}
+
+tests {
+  test("should return 400 status", function() {
+    expect(res.status).to.equal(400);
+  });
+
+  test("should return validation error", function() {
+    expect(res.body).to.have.property("message");
+  });
+}

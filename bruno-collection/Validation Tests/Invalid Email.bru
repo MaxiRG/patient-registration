@@ -1,0 +1,38 @@
+meta {
+  name: Invalid Email
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/patients
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  name: Test User
+  email: invalid-email-format
+  phoneNumber: +1234567890
+  ~documentPhoto: @file()
+}
+
+docs {
+  # Validation Test: Invalid Email
+
+  This request tests email validation by providing an invalid email format.
+
+  ## Expected Response
+  - Status: 400 Bad Request
+  - Error message indicating email must be valid
+}
+
+tests {
+  test("should return 400 status", function() {
+    expect(res.status).to.equal(400);
+  });
+
+  test("should return validation error", function() {
+    expect(res.body).to.have.property("message");
+  });
+}

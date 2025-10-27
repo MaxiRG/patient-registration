@@ -9,15 +9,25 @@ export class MailService {
   private transporter: Transporter;
 
   constructor(private configService: ConfigService) {
-    // Configure nodemailer with Mailtrap (or any SMTP service)
-    this.transporter = nodemailer.createTransport({
+    const mailUser = this.configService.get('MAIL_USER');
+    const mailPassword = this.configService.get('MAIL_PASSWORD');
+
+    // Configure nodemailer with optional authentication
+    // For Mailpit (dev), no auth is needed. For production SMTP, auth is required.
+    const transportConfig: any = {
       host: this.configService.get('MAIL_HOST'),
       port: this.configService.get('MAIL_PORT'),
-      auth: {
-        user: this.configService.get('MAIL_USER'),
-        pass: this.configService.get('MAIL_PASSWORD'),
-      },
-    });
+    };
+
+    // Only add auth if credentials are provided
+    if (mailUser && mailPassword) {
+      transportConfig.auth = {
+        user: mailUser,
+        pass: mailPassword,
+      };
+    }
+
+    this.transporter = nodemailer.createTransport(transportConfig);
   }
 
   async sendPatientConfirmation(email: string, name: string): Promise<void> {

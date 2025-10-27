@@ -1,0 +1,39 @@
+meta {
+  name: Duplicate Email
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/patients
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  name: Another User
+  email: john.doe@example.com
+  phoneNumber: +9876543210
+  ~documentPhoto: @file()
+}
+
+docs {
+  # Validation Test: Duplicate Email
+
+  This request tests duplicate email validation.
+  Run "Register Patient" first, then run this request with the same email.
+
+  ## Expected Response
+  - Status: 409 Conflict
+  - Error message indicating email already registered
+}
+
+tests {
+  test("should return 409 status", function() {
+    expect(res.status).to.equal(409);
+  });
+
+  test("should return conflict error", function() {
+    expect(res.body).to.have.property("message");
+  });
+}

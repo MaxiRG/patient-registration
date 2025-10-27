@@ -1,0 +1,50 @@
+meta {
+  name: Get All Patients
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/patients
+  body: none
+  auth: none
+}
+
+docs {
+  # Get All Patients
+
+  This endpoint retrieves a list of all registered patients.
+
+  ## Response
+  Returns an array of patient objects sorted by creation date (newest first).
+
+  ## Patient Object
+  - **id**: UUID
+  - **name**: Patient's full name
+  - **email**: Email address
+  - **phoneNumber**: Phone number
+  - **documentPhotoUrl**: URL to document photo
+  - **createdAt**: Timestamp
+}
+
+tests {
+  test("should return 200 status", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("should return an array", function() {
+    expect(res.body).to.be.an("array");
+  });
+
+  test("each patient should have required fields", function() {
+    if (res.body.length > 0) {
+      const patient = res.body[0];
+      expect(patient).to.have.property("id");
+      expect(patient).to.have.property("name");
+      expect(patient).to.have.property("email");
+      expect(patient).to.have.property("phoneNumber");
+      expect(patient).to.have.property("documentPhotoUrl");
+      expect(patient).to.have.property("createdAt");
+    }
+  });
+}
