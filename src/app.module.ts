@@ -4,6 +4,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { PatientsModule } from './patients/patients.module';
+import { StorageModule } from './storage/storage.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -40,6 +43,11 @@ import { AppService } from './app.service';
       }),
       inject: [ConfigService],
     }),
+
+    // Feature modules
+    PatientsModule,
+    StorageModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [AppService],
